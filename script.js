@@ -13,6 +13,7 @@ const cube3 = document.getElementById("cube3");
 const button_rst = document.getElementById("rst");
 const button_start = document.getElementById("start");
 const info_block = document.getElementById("info_block");
+const premium_info_t_g = document.getElementById("premium_t_g");
 const premium_info = document.getElementById("premium");
 const last_click = document.getElementById("last_click");
 const counter_info = document.getElementById("counter");
@@ -67,9 +68,9 @@ if (!new_record) {
 
 // ? je v pamäti uložená prémia
 // obdobne ako pri rekorde - kontrola prémie
-premium = localStorage.getItem("premium");
+premium = Number(localStorage.getItem("premium"));
 // ak je hodnota viac ako 0 tak sa zobrazí, ak je 0, alebo nebola - null, tak prémia nie je
-premium > 0 ? premiumTrue() : premiumFalse();
+premium > 0 ? premiumStatus() : premiumFalse();
 
 // definície pre vlastnosti kociek
 // dizajn sa dá teda (čiastočne) ľahko modifikovať...
@@ -129,8 +130,9 @@ function resetTheGame() {
   counter = timer; // počítadlo na hodnotu časovača
   game_running = false; // hra nebeží
   last_click.innerText = "-"; // posledný klik - 0
+  premium_info_t_g.innerText = "-"; // prémie pre aktuálnu hru vynulované
   score_info.innerText = "-"; // skore zobraz - 0
-  record_info.innerText = new_record; // nový rekord zobraz - aktuálny stav
+  new_record == 0 ? record_info.innerText = "žiadny" : record_info.innerText = new_record; // nový rekord zobraz - aktuálny stav
   premium_this_game = 0; // prémia v aktuálnej hre - zrušená
   // počítadlo času hry - zrušená červená farba textu a zobraz hodnotu časovača
   counter_info.style.color = "var(--txt_color)";
@@ -204,7 +206,7 @@ function clickControl() {
   // ak sú všetky tri rovnaké - prémia + lepšie skóre...
   // ! táto kontrola musí byť prvá !!
   if (cube_number1 == cube_number2 && cube_number1 == cube_number3) {
-    premium++; // už tu si nastavím stav
+    //premium++; // už tu si nastavím stav
     premium_this_game++; // pomocný stav na počet prémií v danom kole
     premiumTrue(); //zobraz to
     score += 6;
@@ -235,13 +237,13 @@ function clickControl() {
 }
 
 //*** dosiahla sa prémia - zatiaľ iba v tejto hre!
-// zobrazí sa a uloží stav - len pre túto hru, teda nie aj do Storage!
+// zobrazí sa stav (je to len pre túto hru, teda nie aj do Storage!)
 function premiumTrue() {
-  premium_state = "";
-  for (let p = 0; p < premium; p++) {
+  let premium_state = "";
+  for (let p = 0; p < premium_this_game; p++) {
     premium_state += premium_diamond;
   }
-  premium_info.innerHTML = premium_state;
+  premium_info_t_g.innerHTML = premium_state;
 }
 
 //*** prišli sme o prémiu
@@ -249,8 +251,18 @@ function premiumTrue() {
 function premiumFalse() {
   premium_this_game = 0;
   premium = 0;
-  premium_info.innerHTML = "-";
+  premium_info.innerHTML = "žiadne";
   localStorage.setItem("premium", 0);
+}
+
+//*** globálne info o stave skutočne nahratých prémií
+// zobrazí sa stav
+function premiumStatus() {
+let premium_state = "";
+for (let p = 0; p < premium; p++) {
+  premium_state += premium_diamond;
+}
+premium_info.innerHTML = premium_state;
 }
 
 //*** funkcia pre tlačidlo reset - stopni a resetni danú hru, ale rekordné skóre nenulujem
@@ -272,9 +284,9 @@ function resetButtonPressed() {
   interval = 1000; // vráť rýchlosť ak bola spomalená
   // spomalená rýchlosť je iba ako pomôcka po neúspešnej hre, ak dakto použije reset tak o túto pomôcku jednoducho príde...
   // nahranú prémiu z tejto hry zruš... (ak nebola predtým už dajaká nahraná tak zruš ju rovno globálne)
-  premium = premium - premium_this_game; // vrátim hodnotu premium do pôvodného stavu pred začiatkom hry
+  //premium = premium - premium_this_game; // vrátim hodnotu premium do pôvodného stavu pred začiatkom hry
   // prekresli aktuálny stav prémie...
-  premium > 0 ? premiumTrue() : premiumFalse();
+  //premium > 0 ? premiumTrue() : premiumFalse();
   // vykonaj reset
   resetTheGame();
 }
@@ -353,8 +365,10 @@ function finalOutputScreen() {
          <br>${thumbs_up}</p>`;
     }
     // a ulož premiu aj globálne
+    premium += premium_this_game; 
     localStorage.setItem("premium", premium);
-    // * zobrazená tá prémia už bola počas hry, netreba to riešiť...
+    // aj zobraz stav
+    premiumStatus();
   }
   // looser kontrola - body v mínuse...
   if (score < 0) {
@@ -674,7 +688,7 @@ width="1.1em" height="1.1em"
 
 // a na poslednom mieste sa spustí jemný nábeh na orazovku
 // v podstate sa počká na vykreslenie obsahu a potom sa pomaly objaví a nabehnú aj jednotlivé kocky...
-cube1.style.opacity = "0.1";
+cube1.style.opacity = "0";
 cube1.style.transform = "scale(0)";
 cube2.style.opacity = "0";
 cube2.style.transform = "scale(0)";
